@@ -1,0 +1,27 @@
+services:
+  flow-manager:
+    build:
+      context: .
+      dockerfile: DockerfileMultiStages
+    container_name: fcs-flow-manager
+    ports:
+      - "8081:8081"
+    environment:
+      POSTGRES_HOST: fcs-app-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USERNAME: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DATABASE: flow_manager_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SEAWEEDFS_URL: http://seaweedfs:9000
+      SEAWEEDFS_ACCESS_KEY: seaweedfsadmin
+      SEAWEEDFS_SECRET_KEY: seaweedfsadmin
+      SEAWEEDFS_BUCKET: files
+    networks:
+      - fcs-network
+
+# Инфраструктуру (postgres, kafka, seaweedfs) запускаем из docker-compose.yaml проекта FileConversionService
+
+networks:
+  fcs-network:
+    external: true
