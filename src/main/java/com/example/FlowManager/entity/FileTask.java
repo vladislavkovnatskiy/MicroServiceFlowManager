@@ -12,7 +12,7 @@ import java.util.UUID;
 @Table(
         name = "file_tasks",
         indexes = @Index(name = "idx_file_tasks_event_id",
-        columnList = "event_id")
+                columnList = "event_id")
 )
 @Getter
 @Setter
@@ -49,7 +49,7 @@ public class FileTask {
     private Instant updatedAt;
 
     // Фабричный метод для создания новой задачи
-    public static FileTask create(String originalFilename, String sourcePath){
+    public static FileTask create(String originalFilename, String sourcePath) {
         FileTask task = new FileTask();
         task.id = UUID.randomUUID();
         task.eventId = UUID.randomUUID();
@@ -62,7 +62,7 @@ public class FileTask {
     }
 
     // Задача успешно сконвертирована
-    public void markSuccess(String resultPath){
+    public void markSuccess(String resultPath) {
         this.status = FileTaskStatus.SUCCESS;
         this.resultPath = resultPath;
         this.errorMessage = null;
@@ -70,7 +70,7 @@ public class FileTask {
     }
 
     // Задача ошибочна
-    public void markError(String errorMessage){
+    public void markError(String errorMessage) {
         this.status = FileTaskStatus.ERROR;
         this.errorMessage = errorMessage;
         this.updatedAt = Instant.now();
