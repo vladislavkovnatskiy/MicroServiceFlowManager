@@ -38,9 +38,9 @@ spring:
                 class: org.springframework.kafka.support.serializer.JsonDeserializer
           json:
             trusted:
-              packages: "com.example.flowmanager.dto"
+              packages: "com.example.FlowManager.dto"
             value:
-              default.type: "com.example.flowmanager.dto.FileConversionResultDto"
+              default.type: "com.example.FlowManager.dto.FileConversionResultDto"
             use.type.headers: false
     producer:
       acks: all
