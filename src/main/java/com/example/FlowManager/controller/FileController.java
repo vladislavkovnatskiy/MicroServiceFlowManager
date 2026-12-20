@@ -4,6 +4,7 @@ import com.example.FlowManager.dto.FileConversionRequestDto;
 import com.example.FlowManager.dto.FileUploadResponse;
 import com.example.FlowManager.entity.FileTask;
 import com.example.FlowManager.repository.FileTaskRepository;
+import com.example.FlowManager.service.FileTaskService;
 import com.example.FlowManager.service.StorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,12 +25,8 @@ import java.io.IOException;
 @Slf4j
 public class FileController {
 
-    private final FileTaskRepository fileTaskRepository;
     private final StorageService storageService;
-    private final KafkaTemplate<String, Object> kafkaTemplate;
-
-    @Value("${app.kafka.request-topic}")
-    private String requestTopic;
+    private final FileTaskService fileTaskService;
 
     @PostMapping
     public ResponseEntity<FileUploadResponse> upload(@RequestParam("file") MultipartFile file) throws IOException {
@@ -42,15 +39,11 @@ public class FileController {
         String sourcePath = "input/" + System.currentTimeMillis() + "_" + originalFilename;
         storageService.write(sourcePath, file.getBytes(), file.getContentType());
 
-        // Создаём задачу в БД
-        FileTask task = FileTask.create(originalFilename, sourcePath);
-        fileTaskRepository.save(task);
-
-        // Отправляем событие в Kafka
-        FileConversionRequestDto event = new FileConversionRequestDto(task.getEventId(), sourcePath);
-        kafkaTemplate.send(requestTopic, event);
+        // Создаём задачу + Outbox_событие в одной транзакции
+        FileTask task = fileTaskService.createTaskAndOutbox(originalFilename, sourcePath);
 
         log.info("File uploaded: fileId={}, sourcePath={}", task.getId(), sourcePath);
+
         return ResponseEntity.ok(new FileUploadResponse(
                 task.getId(),
                 task.getStatus().name(),
