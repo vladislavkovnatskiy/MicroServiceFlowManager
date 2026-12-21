@@ -4,6 +4,7 @@ import com.example.FlowManager.entity.OutboxEvent;
 import com.example.FlowManager.repository.OutboxEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,11 @@ public class OutboxPublisher {
     private final KafkaTemplate<String, String> kafkaTemplate;
 
     @Scheduled(fixedRate = 3000)
+    @SchedulerLock(
+            name = "OutboxPublisher_publishPending",
+            lockAtMostFor = "PT2M",
+            lockAtLeastFor = "PT10S"
+    )
     @Transactional
     public void publishPending() {
         List<OutboxEvent> events = outboxEventRepository
