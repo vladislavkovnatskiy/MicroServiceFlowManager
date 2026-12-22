@@ -1,5 +1,6 @@
 package com.example.FlowManager.controller;
 
+import com.example.FlowManager.dto.DownloadResult;
 import com.example.FlowManager.dto.FileStatusResponse;
 import com.example.FlowManager.dto.FileUploadResponse;
 import com.example.FlowManager.entity.FileTask;
@@ -66,18 +67,12 @@ public class FileController {
 
     @GetMapping("/{fileId}/download")
     public ResponseEntity<byte[]> download(@PathVariable UUID fileId) {
-        FileTask task = fileTaskService.getTask(fileId);
-
-        if (task.getStatus() != FileTask.FileTaskStatus.SUCCESS) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-
-        byte[] pdf = storageService.read(task.getResultPath());
+        DownloadResult result = fileTaskService.download(fileId);
 
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"" + task.getOriginalFilename() + ".pdf\"")
-                .body(pdf);
+                        "attachment; filename=\"" + result.task().getOriginalFilename() + ".pdf\"")
+                .body(result.pdf());
     }
 }
