@@ -5,17 +5,13 @@ import com.example.FlowManager.dto.FileStatusResponse;
 import com.example.FlowManager.dto.FileUploadResponse;
 import com.example.FlowManager.entity.FileTask;
 import com.example.FlowManager.service.FileTaskService;
-import com.example.FlowManager.service.StorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
 import java.util.UUID;
 
 @RestController
@@ -24,32 +20,13 @@ import java.util.UUID;
 @Slf4j
 public class FileController {
 
-    private final StorageService storageService;
     private final FileTaskService fileTaskService;
 
     @PostMapping
     public ResponseEntity<FileUploadResponse> upload(
             @RequestParam("file") MultipartFile file
-    ) throws IOException {
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || originalFilename.isBlank()) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        // Сохраняем файл в SeaweedFS
-        String sourcePath = "input/" + System.currentTimeMillis() + "_" + originalFilename;
-        storageService.write(sourcePath, file.getBytes(), file.getContentType());
-
-        // Создаём задачу + Outbox_событие в одной транзакции
-        FileTask task = fileTaskService.createTaskAndOutbox(originalFilename, sourcePath);
-
-        log.info("File uploaded: fileId={}, sourcePath={}", task.getId(), sourcePath);
-
-        return ResponseEntity.ok(new FileUploadResponse(
-                task.getId(),
-                task.getStatus().name(),
-                originalFilename
-        ));
+    ) {
+        return ResponseEntity.ok(fileTaskService.upload(file));
     }
 
     @GetMapping("/{fileId}/status")

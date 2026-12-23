@@ -2,21 +2,28 @@ package com.example.FlowManager.service;
 
 import com.example.FlowManager.dto.DownloadResult;
 import com.example.FlowManager.dto.FileConversionRequestDto;
+import com.example.FlowManager.dto.FileUploadResponse;
 import com.example.FlowManager.entity.FileTask;
 import com.example.FlowManager.entity.OutboxEvent;
 import com.example.FlowManager.exception.FileNotFoundException;
 import com.example.FlowManager.exception.FileNotReadyException;
+import com.example.FlowManager.exception.StorageException;
 import com.example.FlowManager.repository.FileTaskRepository;
 import com.example.FlowManager.repository.OutboxEventRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
 import java.util.UUID;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class FileTaskService {
@@ -61,5 +68,33 @@ public class FileTaskService {
 
         byte[] pdf = storageService.read(task.getResultPath());
         return new DownloadResult(task, pdf);
+    }
+
+    @Transactional
+    public FileUploadResponse upload(MultipartFile file) {
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isBlank()) {
+            throw new IllegalArgumentException("Original filename is empty");
+        }
+
+        String sourcePath = "input/" + System.currentTimeMillis() + "_" + originalFilename;
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new StorageException("Cannot read uploaded file", e);
+        }
+        storageService.write(sourcePath, bytes, file.getContentType());
+
+        // Создаём задачу + Outbox_событие в одной транзакции
+        FileTask task = createTaskAndOutbox(originalFilename, sourcePath);
+
+        log.info("File uploaded: fileId={}, sourcePath={}", task.getId(), sourcePath);
+
+        return new FileUploadResponse(
+                task.getId(),
+                task.getStatus().name(),
+                originalFilename
+        );
     }
 }
