@@ -18,7 +18,7 @@ public class StorageConfig {
         return MinioClient.builder()
                 .endpoint(url)
                 .credentials(accessKey, secretKey)
-                .region("us-eat-1")
+                .region("us-east-1")
                 .build();
     }
 }

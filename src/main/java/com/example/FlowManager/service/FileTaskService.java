@@ -2,6 +2,7 @@ package com.example.FlowManager.service;
 
 import com.example.FlowManager.dto.DownloadResult;
 import com.example.FlowManager.dto.FileConversionRequestDto;
+import com.example.FlowManager.dto.FileStatusResponse;
 import com.example.FlowManager.dto.FileUploadResponse;
 import com.example.FlowManager.entity.FileTask;
 import com.example.FlowManager.entity.OutboxEvent;
@@ -95,6 +96,17 @@ public class FileTaskService {
                 task.getId(),
                 task.getStatus().name(),
                 originalFilename
+        );
+    }
+
+    public FileStatusResponse getStatus(UUID fileId) {
+        FileTask task = getTask(fileId);
+        return new FileStatusResponse(
+                task.getId(),
+                task.getStatus().name(),
+                task.getOriginalFilename(),
+                task.getResultPath(),
+                task.getErrorMessage()
         );
     }
 }

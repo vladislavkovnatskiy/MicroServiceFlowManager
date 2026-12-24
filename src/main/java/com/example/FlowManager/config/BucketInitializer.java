@@ -11,14 +11,16 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 @Slf4j
 public class BucketInitializer implements ApplicationRunner {
 
     private final MinioClient s3Client;
+    private final String bucket;
 
-    @Value("${app.seaweedfs.bucket}")
-    private String bucket;
+    public BucketInitializer(MinioClient s3Client, @Value("${app.seaweedfs.bucket}") String bucket) {
+        this.s3Client = s3Client;
+        this.bucket = bucket;
+    }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {

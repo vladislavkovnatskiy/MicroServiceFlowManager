@@ -4,7 +4,6 @@ import com.example.FlowManager.exception.StorageException;
 import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -12,13 +11,15 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
 @Service
-@RequiredArgsConstructor
 public class StorageService {
 
     private final MinioClient s3Client;
+    private final String bucket;
 
-    @Value("${app.seaweedfs.bucket}")
-    private String bucket;
+    public StorageService(MinioClient s3Client, @Value("${app.seaweedfs.bucket}") String bucket) {
+        this.s3Client = s3Client;
+        this.bucket = bucket;
+    }
 
     public byte[] read(String path) {
         try (InputStream in = s3Client.getObject(

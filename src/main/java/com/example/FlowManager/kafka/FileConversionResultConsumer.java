@@ -2,6 +2,7 @@ package com.example.FlowManager.kafka;
 
 import com.example.FlowManager.dto.FileConversionResultDto;
 import com.example.FlowManager.entity.FileTask;
+import com.example.FlowManager.exception.FileNotFoundException;
 import com.example.FlowManager.repository.FileTaskRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class FileConversionResultConsumer {
         log.info("Received conversion result: eventId={}, success={}", result.eventId(), result.success());
 
         FileTask task = fileTaskRepository.findByEventId(result.eventId())
-        .orElseThrow(() -> new IllegalStateException(
+        .orElseThrow(() -> new FileNotFoundException(
                 "FileTask not found for eventId: " + result.eventId()));
         if (result.success()) {
             task.markSuccess(result.pdfPath());

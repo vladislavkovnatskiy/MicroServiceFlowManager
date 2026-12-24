@@ -31,15 +31,7 @@ public class FileController {
 
     @GetMapping("/{fileId}/status")
     public ResponseEntity<FileStatusResponse> getStatus(@PathVariable UUID fileId) {
-        FileTask task = fileTaskService.getTask(fileId);
-
-        return ResponseEntity.ok(new FileStatusResponse(
-                task.getId(),
-                task.getStatus().name(),
-                task.getOriginalFilename(),
-                task.getResultPath(),
-                task.getErrorMessage()
-        ));
+        return ResponseEntity.ok(fileTaskService.getStatus(fileId));
     }
 
     @GetMapping("/{fileId}/download")
