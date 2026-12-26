@@ -9,6 +9,7 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     @ExceptionHandler(FileNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleNotFound(FileNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
